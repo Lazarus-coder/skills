@@ -2281,6 +2281,23 @@ require_line "$wt_headline_out" "stamped: 1  skipped: 1" wt-headline
   exit 1
 }
 
+# Templates quote the status. Only the accepted records may change.
+for wt_status in accepted "'accepted'" '"accepted"' "'proposed'" "'acceptedx'"; do
+  wt_rel=_memory/context/quoted.md
+  sed "s/^status: accepted$/status: $wt_status/" \
+    "$fixtures/mixed/_memory/context/atlas-region-topology-mPmy8XBe5H.md" >"$wt_headline/$wt_rel"
+  case "$wt_status" in
+    accepted|"'accepted'"|'"accepted"') wt_date=2026-02-17 ;;
+    *) wt_date=2026-02-10 ;;
+  esac
+  sed "s/^last_confirmed: .*/last_confirmed: $wt_date/" "$wt_headline/$wt_rel" >"$wt_headline/expected"
+  bash "$stamper" "$wt_headline" --note notes/2026-02-17-atlas-freeze-exceptions-SDy5SGVwfu.md "$wt_rel" >/dev/null
+  cmp "$wt_headline/expected" "$wt_headline/$wt_rel" || {
+    echo "wrong stamp for status: $wt_status" >&2
+    exit 1
+  }
+done
+
 # Backward and equal both hold. Draining a backlog of old transcripts must
 # not walk a record's date back, and a note dated exactly the record's
 # current value confirms nothing new.

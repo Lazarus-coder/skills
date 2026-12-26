@@ -78,7 +78,13 @@ record_status() {
   awk '
     NR == 1 { if ($0 == "---") { in_fm = 1; next } else { exit } }
     in_fm && $0 == "---" { exit }
-    in_fm && /^status:/ { sub(/^status:[[:space:]]*/, ""); print; exit }
+    in_fm && /^status:/ {
+      sub(/^status:[[:space:]]*/, "")
+      sub(/[[:space:]]+$/, "")
+      if (/^"[^"]*"$/ || /^\047[^\047]*\047$/) $0 = substr($0, 2, length($0) - 2)
+      print
+      exit
+    }
   ' "$1"
 }
 
